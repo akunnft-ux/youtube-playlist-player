@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Buat dan putar playlist video YouTube tanpa akun, tanpa server.">
+  <title>YouTube Playlist Player</title>
+  <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles/layout.css">
+  <link rel="stylesheet" href="./styles/components.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">▶</span>
+      <h1>Playlist YouTube</h1>
+    </div>
+    <div class="topbar-actions">
+      <button id="btnExport" class="btn btn-ghost" type="button">Unduh JSON</button>
+      <button id="btnImport" class="btn btn-ghost" type="button">Muat JSON</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="panel playlist-panel" aria-label="Daftar playlist">
+      <div class="panel-head">
+        <h2>Playlist</h2>
+        <button id="btnNewPlaylist" class="btn btn-primary btn-sm" type="button">+ Baru</button>
+      </div>
+      <form id="newPlaylistForm" class="inline-form" hidden>
+        <label class="sr-only" for="newPlaylistInput">Nama playlist baru</label>
+        <input id="newPlaylistInput" type="text" maxlength="80" placeholder="Nama playlist" required>
+        <div class="inline-form-actions">
+          <button id="btnSavePlaylist" class="btn btn-primary btn-sm" type="submit">Simpan</button>
+          <button id="btnCancelPlaylist" class="btn btn-ghost btn-sm" type="button">Batal</button>
+        </div>
+        <p id="playlistFormError" class="field-error" role="alert" hidden></p>
+      </form>
+      <nav id="playlistList" class="playlist-list" aria-label="Pilih playlist"></nav>
+    </aside>
+
+    <section class="panel player-panel" aria-label="Pemutar video">
+      <div class="player-shell">
+        <div id="player"></div>
+        <div id="playerEmpty" class="player-placeholder">
+          <span class="placeholder-icon" aria-hidden="true">▶</span>
+          <p>Pilih video dari daftar untuk mulai memutar.</p>
+        </div>
+        <div id="playerError" class="player-error" role="alert" hidden>
+          <p id="playerErrorText"></p>
+          <a id="btnOpenYoutube" class="btn btn-ghost" href="#" target="_blank" rel="noopener noreferrer" hidden>Buka di YouTube</a>
+        </div>
+      </div>
+      <p id="nowPlaying" class="now-playing" aria-live="polite">Belum ada video diputar</p>
+      <div class="controls" role="group" aria-label="Kontrol pemutaran">
+        <button id="btnPrev" class="btn btn-icon" type="button" title="Video sebelumnya" aria-label="Video sebelumnya">⏮</button>
+        <button id="btnPlay" class="btn btn-primary" type="button">▶ Putar</button>
+        <button id="btnNext" class="btn btn-icon" type="button" title="Video berikutnya" aria-label="Video berikutnya">⏭</button>
+        <button id="btnShuffle" class="btn btn-toggle" type="button" aria-pressed="false">🔀 Acak</button>
+        <button id="btnRepeat" class="btn btn-toggle" type="button" aria-pressed="false">🔁 Ulang: mati</button>
+        <span id="playbackPosition" class="position" aria-live="polite">0 / 0</span>
+      </div>
+    </section>
+
+    <section class="panel videos-panel" aria-label="Daftar video dalam playlist">
+      <form id="addVideoForm" class="add-form">
+        <label for="videoInput">Tempel URL YouTube (satu per baris)</label>
+        <textarea id="videoInput" rows="3" placeholder="https://youtu.be/VIDEO_ID&#10;https://www.youtube.com/watch?v=VIDEO_ID"></textarea>
+        <button class="btn btn-primary" type="submit">Tambah ke playlist</button>
+      </form>
+      <div class="list-toolbar">
+        <label class="sr-only" for="videoSearch">Cari video</label>
+        <input id="videoSearch" type="search" placeholder="Cari judul atau catatan…">
+        <span id="videoCount" class="video-count"></span>
+      </div>
+      <div id="videoList" class="video-list"></div>
+    </section>
+  </main>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog id="confirmDialog" class="dialog" aria-labelledby="confirmText">
+    <p id="confirmText"></p>
+    <div class="dialog-actions">
+      <button id="confirmYes" class="btn btn-danger" type="button">Ya, hapus</button>
+      <button id="confirmNo" class="btn btn-ghost" type="button">Batal</button>
+    </div>
+  </dialog>
+
+  <dialog id="editDialog" class="dialog" aria-labelledby="editDialogTitle">
+    <h2 id="editDialogTitle">Edit video</h2>
+    <form id="editForm">
+      <label for="editTitle">Judul</label>
+      <input id="editTitle" type="text" maxlength="120" required>
+      <label for="editNote">Catatan (opsional)</label>
+      <textarea id="editNote" rows="3" maxlength="500"></textarea>
+      <div class="dialog-actions">
+        <button id="editSave" class="btn btn-primary" type="submit">Simpan</button>
+        <button id="editCancel" class="btn btn-ghost" type="button">Batal</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script defer src="./js/store.js"></script>
+  <script defer src="./js/youtube-url.js"></script>
+  <script defer src="./js/playlists.js"></script>
+  <script defer src="./js/metadata.js"></script>
+  <script defer src="./js/player.js"></script>
+  <script defer src="./js/ui.js"></script>
+  <script defer src="./js/main.js"></script>
+</body>
+</html>
