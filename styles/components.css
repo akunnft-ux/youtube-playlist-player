@@ -66,6 +66,10 @@ input::placeholder, textarea::placeholder { color: #71819a; }
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
 }
 
 .playlist-item .btn { min-height: 32px; padding: 0 6px; font-size: .8rem; }
