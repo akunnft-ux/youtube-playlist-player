@@ -71,7 +71,7 @@
 
   function resolveNext(manual) {
     var settings = store.getState().settings;
-    if (!manual && settings.repeatMode === 'one') return index;
+    if (!manual && settings.repeatMode === 'one' && index >= 0) return index;
     var target;
     if (settings.shuffle && queue.length > 1) {
       do {
@@ -102,12 +102,12 @@
   }
 
   // Perbarui queue tanpa memuat ulang video yang sedang diputar.
+  // Video aktif yang sudah dihapus tetap diputar sampai selesai; index jadi -1.
   function syncQueue(videoIds) {
     if (!Array.isArray(videoIds)) return false;
     var active = activeVideoId;
     queue = videoIds.slice();
     index = active ? queue.indexOf(active) : -1;
-    if (index === -1) activeVideoId = null;
     return true;
   }
 

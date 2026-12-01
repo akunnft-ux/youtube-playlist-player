@@ -50,6 +50,10 @@ const sandbox = {
   },
   fetch: () => Promise.reject(new Error('offline (disengaja untuk uji fallback)')),
   addEventListener: () => {},
+  confirm: () => true,
+  FileReader: function () {
+    this.readAsText = function (file) { this.result = file.text; this.onload(); };
+  },
   YT: {
     Player: function (_element, config) {
       this.loadVideoById = () => {};
@@ -213,6 +217,44 @@ const { store, youtubeUrl: url, playlists, metadata, player, ui, main } = sandbo
     reachable = player.getStatus().activeVideoId === 'bbbbbbbbbbb';
   }
   assert(reachable, 'video baru dapat diputar lewat kontrol next');
+
+  console.log('\n[9] Queue mengikuti hapus, urutan, dan import');
+  const mutId = playlists.createPlaylist('Mutasi');
+  playlists.addVideos(mutId, [
+    url.parseUrl('https://youtu.be/dQw4w9WgXcQ'),
+    url.parseUrl('https://youtu.be/aaaaaaaaaaa'),
+    url.parseUrl('https://youtu.be/bbbbbbbbbbb')
+  ]);
+  handlers.playVideo(playlists.getActive().videos[0].id);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert(player.getStatus().total === 3, 'pemutaran mutasi dimulai dengan 3 video');
+
+  const showConfirm = ui.showConfirm;
+  ui.showConfirm = (_message, onYes) => onYes();
+  handlers.deleteVideo(playlists.getActive().videos[2].id);
+  assert(player.getStatus().total === 2, 'video dihapus langsung keluar dari queue');
+  assert(player.getStatus().activeVideoId === 'dQw4w9WgXcQ', 'video yang sedang diputar tetap berjalan');
+
+  handlers.moveVideo(playlists.getActive().videos[1].id, 'up');
+  player.prev();
+  assert(player.getStatus().activeVideoId === 'aaaaaaaaaaa', 'prev mengikuti urutan baru');
+
+  const importBackup = JSON.parse(store.exportJSON());
+  const imported = importBackup.playlists.find((p) => p.id === mutId);
+  const template = imported.videos[1];
+  imported.videos.push(Object.assign({}, template, {
+    id: store.uid(), videoId: 'ccccccccccc', title: 'ccccccccccc', order: imported.videos.length
+  }));
+  handlers.importFile({ size: 100, text: JSON.stringify(importBackup) });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const activeBeforeDelete = player.getStatus().activeVideoId;
+  assert(player.getStatus().total === 3, 'import replace langsung menyinkronkan queue');
+
+  handlers.deleteVideo(imported.videos[0].id);
+  ui.showConfirm = showConfirm;
+  assert(player.getStatus().activeVideoId === activeBeforeDelete, 'video aktif yang dihapus tetap diputar sampai selesai');
+  player.next();
+  assert(player.getStatus().activeVideoId === 'dQw4w9WgXcQ', 'next setelah video aktif terhapus masuk ke video tersisa');
 
   console.log('\nSemua smoke test lulus.');
 })().catch((err) => {

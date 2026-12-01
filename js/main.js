@@ -17,6 +17,14 @@
     ui.render(store.getState(), player.getStatus());
   }
 
+  function syncPlayingQueue(playlistId) {
+    if (playlistId !== playingPlaylistId) return;
+    var playing = playlists.findPlaylist(playingPlaylistId);
+    if (playing) {
+      player.syncQueue(playing.videos.map(function (v) { return v.videoId; }));
+    }
+  }
+
   function ensurePlayer() {
     if (playerInitPromise) return playerInitPromise;
     playerInitPromise = player.init(document.getElementById('player'), {
@@ -127,12 +135,7 @@
         return;
       }
       var result = playlists.addVideos(playlist.id, parsed.valid);
-      if (result.added.length && playlist.id === playingPlaylistId) {
-        var playing = playlists.findPlaylist(playingPlaylistId);
-        if (playing) {
-          player.syncQueue(playing.videos.map(function (v) { return v.videoId; }));
-        }
-      }
+      if (result.added.length) syncPlayingQueue(playlist.id);
       ui.setPending(result.added, true);
       render();
       if (result.added.length) {
@@ -195,6 +198,7 @@
       var playlist = playlists.getActive();
       if (!playlist) return;
       playlists.moveVideo(playlist.id, id, direction);
+      syncPlayingQueue(playlist.id);
       render();
     },
 
@@ -213,6 +217,7 @@
       if (!found) return;
       ui.showConfirm('Hapus video "' + found.video.title + '" dari playlist?', function () {
         playlists.removeVideo(found.playlist.id, id);
+        syncPlayingQueue(found.playlist.id);
         ui.toast('Video dihapus', 'success');
         render();
       });
@@ -244,7 +249,14 @@
       reader.onload = function () {
         try {
           var replace = global.confirm('Timpa semua playlist? OK = ganti semua, Cancel = gabungkan.');
+          var previousPlaylistId = playingPlaylistId;
           store.importJSON(String(reader.result), replace ? 'replace' : 'merge');
+          if (replace && !playlists.findPlaylist(previousPlaylistId)) {
+            playingPlaylistId = null;
+            player.syncQueue([]);
+          } else {
+            syncPlayingQueue(previousPlaylistId);
+          }
           ui.toast('Data berhasil dimuat', 'success');
           render();
         } catch (err) {
