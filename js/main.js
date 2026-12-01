@@ -11,6 +11,7 @@
 
   var playerInitPromise = null;
   var currentVideoId = null;
+  var playingPlaylistId = null;
 
   function render() {
     ui.render(store.getState(), player.getStatus());
@@ -51,6 +52,7 @@
     }
     var ids = playlist.videos.map(function (v) { return v.videoId; });
     var target = videoId || ids[0];
+    playingPlaylistId = playlist.id;
     ensurePlayer().then(function () {
       ui.showPlayerPlaceholder(false);
       if (!player.play(target, ids)) ui.toast('Video tidak dapat dimuat', 'error');
@@ -125,6 +127,12 @@
         return;
       }
       var result = playlists.addVideos(playlist.id, parsed.valid);
+      if (result.added.length && playlist.id === playingPlaylistId) {
+        var playing = playlists.findPlaylist(playingPlaylistId);
+        if (playing) {
+          player.syncQueue(playing.videos.map(function (v) { return v.videoId; }));
+        }
+      }
       ui.setPending(result.added, true);
       render();
       if (result.added.length) {

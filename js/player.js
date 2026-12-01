@@ -101,6 +101,16 @@
     return loadByIndex(queue.indexOf(videoId));
   }
 
+  // Perbarui queue tanpa memuat ulang video yang sedang diputar.
+  function syncQueue(videoIds) {
+    if (!Array.isArray(videoIds)) return false;
+    var active = activeVideoId;
+    queue = videoIds.slice();
+    index = active ? queue.indexOf(active) : -1;
+    if (index === -1) activeVideoId = null;
+    return true;
+  }
+
   function next() {
     return loadByIndex(resolveNext(true));
   }
@@ -154,6 +164,7 @@
   global.YTPP.player = {
     init: init,
     play: play,
+    syncQueue: syncQueue,
     next: next,
     prev: prev,
     togglePlay: togglePlay,

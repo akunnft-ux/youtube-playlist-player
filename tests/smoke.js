@@ -17,6 +17,17 @@ function assert(condition, message) {
   console.log('  PASS  ' + message);
 }
 
+function stubNode() {
+  return {
+    textContent: '', value: '', hidden: false, disabled: false, className: '', href: '',
+    setAttribute: () => {}, getAttribute: () => null,
+    appendChild: () => {}, removeChild: () => {}, cloneNode: () => stubNode(),
+    addEventListener: () => {}, closest: () => null, focus: () => {}, click: () => {},
+    showModal: () => {}, close: () => {}
+  };
+}
+const domNodes = Object.create(null);
+
 const sandbox = {
   console,
   setTimeout,
@@ -30,7 +41,7 @@ const sandbox = {
   Error,
   AbortController,
   crypto: { randomUUID: () => nodeCrypto.randomUUID() },
-  location: { protocol: 'https:', origin: 'https://user.github.io' },
+  location: { protocol: 'https:', origin: 'https://user.github.io', href: 'https://user.github.io/ytpp/' },
   localStorage: {
     getItem: (key) => (storage.has(key) ? storage.get(key) : null),
     setItem: (key, value) => storage.set(key, String(value)),
@@ -38,13 +49,24 @@ const sandbox = {
     clear: () => storage.clear()
   },
   fetch: () => Promise.reject(new Error('offline (disengaja untuk uji fallback)')),
+  addEventListener: () => {},
+  YT: {
+    Player: function (_element, config) {
+      this.loadVideoById = () => {};
+      this.getPlayerState = () => 1;
+      this.pauseVideo = () => {};
+      this.playVideo = () => {};
+      config.events.onReady();
+    }
+  },
   document: {
     readyState: 'loading',
     addEventListener: () => {},
-    createElement: () => ({ setAttribute: () => {}, appendChild: () => {} }),
-    getElementById: () => null,
-    head: { appendChild: () => {} },
-    body: { appendChild: () => {}, removeChild: () => {} }
+    createElement: () => stubNode(),
+    createDocumentFragment: () => stubNode(),
+    getElementById: (id) => (domNodes[id] || (domNodes[id] = stubNode())),
+    head: stubNode(),
+    body: stubNode()
   }
 };
 sandbox.window = sandbox;
@@ -59,7 +81,7 @@ files.forEach((file) => {
   vm.runInContext(code, sandbox, { filename: file });
 });
 
-const { store, youtubeUrl: url, playlists, metadata, player } = sandbox.YTPP;
+const { store, youtubeUrl: url, playlists, metadata, player, ui, main } = sandbox.YTPP;
 
 (async function run() {
   console.log('\n[1] Validasi & normalisasi URL');
@@ -155,6 +177,42 @@ const { store, youtubeUrl: url, playlists, metadata, player } = sandbox.YTPP;
 
   assert(player.describeError(153).indexOf('Referer') !== -1, 'error 153 memiliki pesan panduan HTTPS/server lokal');
   assert(player.describeError(101).indexOf('embed') !== -1, 'error 101 dijelaskan sebagai embed diblokir');
+
+  console.log('\n[8] Queue playback mengikuti video yang ditambahkan saat pemutaran');
+  let handlers;
+  const bindEvents = ui.bindEvents;
+  ui.bindEvents = (h) => { handlers = h; };
+  main.init();
+  ui.bindEvents = bindEvents;
+
+  const liveId = playlists.createPlaylist('Sedang diputar');
+  playlists.addVideos(liveId, [
+    url.parseUrl('https://youtu.be/dQw4w9WgXcQ'),
+    url.parseUrl('https://youtu.be/aaaaaaaaaaa')
+  ]);
+  handlers.togglePlay();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const beforeAdd = player.getStatus();
+  assert(beforeAdd.total === 2 && beforeAdd.index === 1, 'pemutaran dimulai dengan 2 video');
+
+  handlers.addVideos('https://youtu.be/bbbbbbbbbbb');
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const afterAdd = player.getStatus();
+  assert(afterAdd.total === 3, 'video baru masuk queue tanpa refresh');
+  assert(afterAdd.activeVideoId === beforeAdd.activeVideoId && afterAdd.index === beforeAdd.index,
+    'video yang sedang diputar tidak berubah setelah penambahan');
+
+  playlists.createPlaylist('Playlist lain');
+  handlers.addVideos('https://youtu.be/ccccccccccc');
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert(player.getStatus().total === 3, 'tambah di playlist lain tidak mengubah queue yang diputar');
+
+  let reachable = false;
+  for (let i = 0; i < 3 && !reachable; i += 1) {
+    player.next();
+    reachable = player.getStatus().activeVideoId === 'bbbbbbbbbbb';
+  }
+  assert(reachable, 'video baru dapat diputar lewat kontrol next');
 
   console.log('\nSemua smoke test lulus.');
 })().catch((err) => {
