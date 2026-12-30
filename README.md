@@ -1,43 +1,46 @@
 # YouTube Playlist Player
 
-Web app statis murni **HTML + CSS + JavaScript** untuk membuat dan memutar playlist video YouTube. Tanpa backend, tanpa API key, tanpa build step. Cocok di-hosting di **GitHub Pages**.
+A purely static **HTML + CSS + JavaScript** web app for creating and playing YouTube video playlists. No backend, no API key, no build step. Ideal for **GitHub Pages** hosting.
 
-## Fitur
+## Features
 
-- Buat, ganti nama, hapus banyak playlist
-- Tambah video dengan menempel URL YouTube (bisa banyak per baris)
-- Mendukung `youtube.com/watch?v=`, `youtu.be/`, `/embed/`, `/shorts/`
-- Deteksi duplikat `videoId` per playlist
-- Judul & thumbnail diambil otomatis via YouTube oEmbed (tanpa API key), dengan fallback
-- Putar otomatis video berikutnya; kontrol play/jeda, next/prev, shuffle, repeat (mati/semua/satu)
-- Urut video dengan tombol ▲/▼
-- Edit judul & catatan video; cari video
-- Auto-save ke `localStorage` + export/import JSON
-- Responsive desktop/tablet/mobile, dark theme, aksesibel
+- Create, rename, and delete multiple playlists
+- Add videos by pasting YouTube URLs (multiple URLs per line supported)
+- Supports `youtube.com/watch?v=`, `youtu.be/`, `/embed/`, `/shorts/`
+- Detects duplicate `videoId` within a playlist
+- Titles & thumbnails fetched automatically via YouTube oEmbed (no API key), with fallback
+- Auto-play next video; play/pause, next/prev, shuffle, repeat (off/all/one) controls
+- Reorder videos with ▲/▼ buttons
+- Edit video title & notes; search videos
+- Auto-save to `localStorage` + JSON export/import
+- Responsive desktop/tablet/mobile, dark theme, accessible
 
-## Cara menjalankan
+## How to Run
 
-### Development lokal
+### Local development
 
 ```bash
 cd youtube-playlist-player
 python3 -m http.server 8080
 ```
 
-Buka `http://localhost:8080`.
+Open `http://localhost:8080`.
 
-> Membuka `index.html` lewat `file://` masih bisa untuk mengelola playlist, tetapi YouTube dapat menolak embed dengan **error 153** karena header `Referer` tidak dikirim. Gunakan server lokal atau GitHub Pages untuk pemutaran.
+> Opening `index.html` via `file://` still works for managing playlists, but YouTube may reject
+> embeds with **error 153** because the `Referer` header is not sent. Use a local server or
+> GitHub Pages for playback.
 
-### Deploy ke GitHub Pages
+### Deploy to GitHub Pages
 
-1. Push folder ini ke repository GitHub (mis. `youtube-playlist-player`).
-2. Buka **Settings → Pages → Build and deployment**.
-3. Source: **Deploy from a branch** → pilih `main` dan `/ (root)` → Save.
-4. Buka `https://<username>.github.io/<repo-name>/`.
+1. Push this folder to a GitHub repository (e.g. `youtube-playlist-player`).
+2. Open **Settings → Pages → Build and deployment**.
+3. Source: **Deploy from a branch** → select `main` and `/ (root)` → Save.
+4. Open `https://<username>.github.io/<repo-name>/`.
 
-Pastikan URL aset di `index.html` **relatif** (`./styles/...`, `./js/...`) — sudah seperti itu. File `.nojekyll` disertakan agar GitHub Pages tidak memproses file dengan awalan khusus.
+Make sure asset URLs in `index.html` are **relative** (`./styles/...`, `./js/...`) — they already are.
+A `.nojekyll` file is included so GitHub Pages does not process files with special prefixes.
 
-## Struktur
+## Structure
 
 ```
 youtube-playlist-player/
@@ -45,15 +48,15 @@ youtube-playlist-player/
 ├── .nojekyll
 ├── styles/
 │   ├── base.css          # design tokens & reset
-│   ├── layout.css        # grid 3 breakpoint
-│   └── components.css    # tombol, row, toast, dialog, state
+│   ├── layout.css        # 3-breakpoint grid
+│   └── components.css    # buttons, rows, toasts, dialogs, states
 ├── js/
-│   ├── store.js          # AppState, validasi, localStorage, import/export, event bus
-│   ├── youtube-url.js    # parse & normalisasi URL → videoId
-│   ├── playlists.js      # CRUD playlist/video, dedup, urutan
-│   ├── metadata.js       # adapter oEmbed + cache + fallback
-│   ├── player.js         # adapter IFrame API + state machine playback
-│   ├── ui.js             # render DOM & event binding (visual only)
+│   ├── store.js          # AppState, validation, localStorage, import/export, event bus
+│   ├── youtube-url.js    # parse & normalize URL → videoId
+│   ├── playlists.js      # playlist/video CRUD, dedup, ordering
+│   ├── metadata.js       # oEmbed adapter + cache + fallback
+│   ├── player.js         # IFrame API adapter + playback state machine
+│   ├── ui.js             # DOM rendering & event binding (visual only)
 │   └── main.js           # composition root
 └── docs/
     ├── discovery.md
@@ -62,37 +65,37 @@ youtube-playlist-player/
     └── ui-design.md
 ```
 
-## Arsitektur ringkas
+## Architecture Overview
 
-- Satu sumber kebenaran: `YTPP.store` (`AppState` di localStorage dengan kunci `ytpp.state.v1`).
-- Semua mutasi lewat `playlists` → `store.commit()` → debounce simpan 300 ms.
-- `ui.js` tidak pernah menulis state/localStorage; `player.js` tidak pernah mengubah playlist.
-- Modul dimuat sebagai **classic script** berurutan (IIFE namespace `YTPP`), bukan ES module, agar tidak terkenal CORS `file://`.
-- Pemutar dibuat sekali; pindah video memakai `loadVideoById` (dokumentasi IFrame API diverifikasi via context7).
+- Single source of truth: `YTPP.store` (`AppState` in localStorage under key `ytpp.state.v1`).
+- All mutations go through `playlists` → `store.commit()` → debounced save (300 ms).
+- `ui.js` never writes state/localStorage; `player.js` never modifies playlists.
+- Modules load as **ordered classic scripts** (IIFE namespace `YTPP`), not ES modules, to avoid `file://` CORS issues.
+- The player is created once; switching videos uses `loadVideoById` (IFrame API docs verified via context7).
 
-## Keputusan penting
+## Key Decisions
 
-Lihat `docs/architecture.md` ADR-001…ADR-009. Ringkasnya: vanilla stack sesuai permintaan, `localStorage` sebagai "database", oEmbed tanpa API key, host embed `youtube-nocookie.com`, GitHub Pages sebagai produksi.
+See `docs/architecture.md` ADR-001…ADR-009. In short: vanilla stack as requested, `localStorage` as the "database", keyless oEmbed, `youtube-nocookie.com` embed host, GitHub Pages for production.
 
-## Storage & privasi
+## Storage & Privacy
 
-- Data tersimpan di origin GitHub Pages (`<username>.github.io`). Kunci diawali `ytpp.*` agar tidak tabrakan dengan project site lain di akun yang sama.
-- Tidak ada akun, telemetri, cookie, atau API key.
-- Untuk berpindah perangkat: **Unduh JSON** → pindah file → **Muat JSON**.
+- Data is stored on the GitHub Pages origin (`<username>.github.io`). Keys are prefixed `ytpp.*` to avoid collisions with other project sites on the same account.
+- No accounts, telemetry, cookies, or API keys.
+- To move between devices: **Download JSON** → transfer the file → **Load JSON**.
 
-## Pengujian manual (smoke test)
+## Manual Smoke Test
 
-1. Buat playlist; refresh halaman → playlist tetap ada.
-2. Tempel 3 URL valid + 1 URL invalid → 3 video masuk, 1 error ditampilkan.
-3. Tempel ulang salah satu URL → duplikat dilewati.
-4. Putar video → klik link video lain → pindah; tunggu selesai → auto-next.
-5. Aktifkan shuffle & repeat → indikator berubah, tetap setelah refresh.
-6. Export JSON → hapus semua data → import file → data kembali.
-7. Uji lebar 360 px, 768 px, 1440 px → tidak ada scroll horizontal.
+1. Create a playlist; refresh the page → playlist persists.
+2. Paste 3 valid URLs + 1 invalid URL → 3 videos added, 1 error shown.
+3. Paste one of the URLs again → duplicate skipped.
+4. Play a video → click another video link → switches; wait for end → auto-next.
+5. Enable shuffle & repeat → indicators change and persist after refresh.
+6. Export JSON → clear all data → import file → data restored.
+7. Test widths 360 px, 768 px, 1440 px → no horizontal scrolling.
 
-## Limitasi
+## Limitations
 
-- Metadata tidak tersedia untuk video private/terhapus (fallback: `videoId`).
-- Video yang melarang embed (error 101/150) tidak bisa diputar di app; tersedia tombol "Buka di YouTube".
-- Tidak ada import dari URL playlist YouTube (fitur future).
-- `localStorage` ~5 MB; gunakan export JSON secara berkala.
+- Metadata unavailable for private/deleted videos (fallback: `videoId`).
+- Videos that disallow embedding (errors 101/150) cannot be played in the app; an "Open on YouTube" button is provided.
+- No import from a YouTube playlist URL (future feature).
+- `localStorage` ~5 MB; export JSON periodically.
