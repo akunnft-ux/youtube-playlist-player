@@ -13,6 +13,7 @@
   var queue = [];
   var index = -1;
   var activeVideoId = null;
+  var pendingIndex = -1;
 
   function loadApi() {
     if (global.YT && global.YT.Player) return Promise.resolve();
@@ -43,8 +44,17 @@
         host: EMBED_HOST,
         playerVars: vars,
         events: {
-          onReady: function () {
+          onReady: function (event) {
             ready = true;
+            var pending = pendingIndex;
+            pendingIndex = -1;
+            var target = (event && event.target) || player;
+            if (pending >= 0 && pending < queue.length && target && target.loadVideoById) {
+              index = pending;
+              activeVideoId = queue[pending];
+              target.loadVideoById(activeVideoId);
+              if (handlers.onTrackChange) handlers.onTrackChange(activeVideoId);
+            }
             if (handlers.onReady) handlers.onReady();
           },
           onStateChange: function (event) {
@@ -61,11 +71,17 @@
   }
 
   function loadByIndex(nextIndex) {
-    if (!player || !ready || nextIndex < 0 || nextIndex >= queue.length) return false;
+    if (!player || nextIndex < 0 || nextIndex >= queue.length) return false;
     index = nextIndex;
     activeVideoId = queue[index];
-    player.loadVideoById(activeVideoId);
     if (handlers.onTrackChange) handlers.onTrackChange(activeVideoId);
+    // IFrame API belum siap: tunda pemuatan sampai onReady, jangan diamkan index di -1.
+    if (!ready) {
+      pendingIndex = nextIndex;
+      return true;
+    }
+    pendingIndex = -1;
+    player.loadVideoById(activeVideoId);
     return true;
   }
 
@@ -98,7 +114,8 @@
   function play(videoId, videoIds) {
     queue = Array.isArray(videoIds) ? videoIds.slice() : [];
     if (videoId && queue.indexOf(videoId) === -1) queue.unshift(videoId);
-    return loadByIndex(queue.indexOf(videoId));
+    pendingIndex = -1;
+    return loadByIndex(videoId ? queue.indexOf(videoId) : 0);
   }
 
   // Perbarui queue tanpa memuat ulang video yang sedang diputar.
@@ -108,15 +125,28 @@
     var active = activeVideoId;
     queue = videoIds.slice();
     index = active ? queue.indexOf(active) : -1;
+    if (pendingIndex >= 0) {
+      pendingIndex = index;
+      if (pendingIndex < 0 && queue.length) {
+        // video yang tertunda dihapus sebelum player siap → jangan mulai dari -1
+        pendingIndex = 0;
+        index = 0;
+        activeVideoId = queue[0];
+      }
+    }
     return true;
   }
 
   function next() {
+    // Saat player belum siap, index sudah menunjuk video yang tertunda,
+    // jadi Next = mulai dari video pertama, bukan melompati ke video kedua.
+    if (!ready && pendingIndex >= 0) return loadByIndex(pendingIndex);
     return loadByIndex(resolveNext(true));
   }
 
   function prev() {
     var settings = store.getState().settings;
+    if (!ready && pendingIndex >= 0) return loadByIndex(pendingIndex);
     if (index <= 0) {
       if (settings.repeatMode === 'all' && queue.length) return loadByIndex(queue.length - 1);
       return false;
@@ -125,7 +155,8 @@
   }
 
   function togglePlay() {
-    if (!player || !ready) return false;
+    if (!player) return false;
+    if (!ready) return loadByIndex(pendingIndex >= 0 ? pendingIndex : 0);
     if (player.getPlayerState() === 1) {
       player.pauseVideo();
     } else if (queue.length) {
@@ -140,7 +171,7 @@
   function getStatus() {
     var settings = store.getState().settings;
     return {
-      index: index >= 0 ? index + 1 : 0,
+      index: index >= 0 ? index + 1 : (pendingIndex >= 0 ? pendingIndex + 1 : 0),
       total: queue.length,
       activeVideoId: activeVideoId,
       shuffle: settings.shuffle,
