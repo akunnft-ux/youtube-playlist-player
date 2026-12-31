@@ -15,6 +15,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: background .15s ease, box-shadow .15s ease, color .15s ease, transform .1s ease;
+  white-space: nowrap;
 }
 
 .btn:hover:not(:disabled) { background: var(--surface-3); }
@@ -61,6 +62,7 @@ input::placeholder, textarea::placeholder { color: var(--muted-2); }
 
 .inline-form { display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-3); }
 .inline-form-actions { display: flex; gap: var(--space-2); }
+.inline-form-actions .btn { flex: 1 1 0; }
 .field-error { color: var(--pink); font-size: .8125rem; }
 
 .playlist-item {
@@ -68,7 +70,7 @@ input::placeholder, textarea::placeholder { color: var(--muted-2); }
   align-items: center;
   gap: var(--space-1);
   width: 100%;
-  min-height: 44px;
+  min-height: 46px;
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
   border: 1px solid transparent;
   border-radius: 12px;
@@ -100,7 +102,7 @@ input::placeholder, textarea::placeholder { color: var(--muted-2); }
   cursor: pointer;
 }
 
-.playlist-item .btn { min-height: 28px; padding: 0 5px; font-size: .75rem; border-color: transparent; color: var(--muted-2); background: transparent; box-shadow: none; }
+.playlist-item .btn { min-height: 30px; min-width: 30px; padding: 0 5px; font-size: .75rem; border-color: transparent; color: var(--muted-2); background: transparent; box-shadow: none; }
 .playlist-item .btn:hover:not(:disabled) { background: #fff; color: var(--accent); }
 
 .empty-state {
@@ -118,9 +120,12 @@ input::placeholder, textarea::placeholder { color: var(--muted-2); }
 
 .video-row {
   display: grid;
-  grid-template-columns: 88px minmax(0, 1fr) auto;
+  grid-template-columns: 88px minmax(0, 1fr);
+  grid-template-areas:
+    "thumb info"
+    "actions actions";
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2) var(--space-3);
   padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
   border: 1px solid var(--border-soft);
   border-radius: var(--radius);
@@ -128,6 +133,11 @@ input::placeholder, textarea::placeholder { color: var(--muted-2); }
   box-shadow: var(--shadow-sm);
   transition: box-shadow .15s ease, border-color .15s ease, background .15s ease;
 }
+
+.video-row > .video-thumb,
+.video-row > .video-thumb-fallback { grid-area: thumb; }
+.video-row > .video-info { grid-area: info; }
+.video-row > .video-actions { grid-area: actions; }
 
 .video-row:hover { box-shadow: 0 8px 22px rgba(23, 29, 51, .1); border-color: #e2e5ec; }
 .video-row.is-active {
@@ -156,7 +166,17 @@ input::placeholder, textarea::placeholder { color: var(--muted-2); }
 }
 
 .video-info { display: block; min-width: 0; text-align: left; background: transparent; border: 0; padding: 0; cursor: pointer; }
-.video-title { display: block; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.video-title {
+  display: block;
+  font-weight: 700;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  /* Dua baris judul supaya kartu tidak melebar/meninggi berlebihan */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 .video-meta { display: block; color: var(--muted); font-size: .75rem; margin-top: 2px; }
 .video-note { display: block; color: var(--muted); font-size: .75rem; margin-top: 2px; overflow-wrap: anywhere; }
 .video-badge {
@@ -170,8 +190,9 @@ input::placeholder, textarea::placeholder { color: var(--muted-2); }
   font-weight: 700;
 }
 
-.video-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; }
-.video-actions .btn { min-height: 32px; min-width: 32px; padding: 0 5px; border-color: transparent; background: transparent; color: var(--muted-2); font-size: .8rem; box-shadow: none; }
+/* Aksi rata kanan di bawah kartu; di layar sempit jadi rata kiri */
+.video-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; padding-top: 2px; border-top: 1px solid var(--border-soft); }
+.video-actions .btn { min-height: 34px; min-width: 34px; padding: 0 5px; border-color: transparent; background: transparent; color: var(--muted-2); font-size: .8rem; box-shadow: none; }
 .video-actions .btn:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent); }
 
 .skeleton-line {
@@ -229,10 +250,42 @@ input::placeholder, textarea::placeholder { color: var(--muted-2); }
 
 .player-error p { color: var(--pink); font-weight: 600; }
 
+/* Tombol "Buka di YouTube" pada overlay error: kontras di atas kartu putih */
+.player-error .btn-ghost { background: var(--surface-2); color: var(--accent); }
+
+/* Mobile: baris video lebih ringkas */
+@media (max-width: 699px) {
+  .video-row {
+    grid-template-columns: 76px minmax(0, 1fr);
+    padding: var(--space-2);
+  }
+  .video-thumb, .video-thumb-fallback { width: 76px; height: 44px; }
+  .video-title { font-size: .9rem; }
+
+  .playlist-list .playlist-item { background: var(--surface-2); }
+  .playlist-list .playlist-item[aria-current="true"] { background: var(--accent-soft); }
+
+  .toast-region {
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: var(--space-3);
+    max-width: none;
+  }
+
+  /* Dialog jadi bottom sheet ala aplikasi mobile */
+  .dialog {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    border-radius: 20px 20px 0 0;
+    padding: var(--space-5) var(--space-4) var(--space-5);
+  }
+  .dialog-actions .btn { flex: 1 1 0; }
+}
+
 @media (max-width: 420px) {
   .video-row { grid-template-columns: 68px minmax(0, 1fr); }
   .video-thumb, .video-thumb-fallback { width: 68px; height: 40px; }
-  .video-actions { grid-column: 1 / -1; justify-content: flex-start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
