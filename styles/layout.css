@@ -1,13 +1,16 @@
-/* Layout — mobile first, lalu breakpoint >700px & >1100px */
+/* Layout — mobile first, lalu breakpoint >700px & >1100px. Gaya: Binance dark */
 
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--surface);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg);
   border-bottom: 1px solid var(--border);
 }
 
@@ -16,19 +19,22 @@
 .brand-mark {
   display: grid;
   place-items: center;
-  width: 30px; height: 30px;
+  width: 32px; height: 32px;
   border-radius: var(--radius-sm);
-  background: var(--accent-strong);
+  background: var(--accent);
   color: var(--accent-ink);
   font-size: .8rem;
+  font-weight: 700;
 }
+
+.brand h1 { color: var(--text); }
 
 .topbar-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
 .workspace {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-4);
+  gap: var(--space-3);
   padding: var(--space-4);
   max-width: 1600px;
   margin: 0 auto;
@@ -37,8 +43,8 @@
 .panel {
   min-width: 0;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
   padding: var(--space-4);
 }
 
@@ -48,12 +54,14 @@
   justify-content: space-between;
   gap: var(--space-2);
   margin-bottom: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-soft);
 }
 
 .playlist-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
   max-height: 320px;
   overflow-y: auto;
 }
@@ -62,7 +70,8 @@
   position: relative;
   aspect-ratio: 16 / 9;
   background: #000;
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
@@ -80,22 +89,24 @@
   gap: var(--space-3);
   text-align: center;
   padding: var(--space-4);
-  background: var(--surface-2);
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
   color: var(--muted);
 }
 
 .placeholder-icon {
   display: grid;
   place-items: center;
-  width: 48px; height: 48px;
-  border: 1px dashed var(--border);
+  width: 52px; height: 52px;
+  border: 1px solid var(--border);
   border-radius: 50%;
+  background: rgba(252, 213, 53, .1);
   color: var(--accent);
 }
 
 .now-playing {
   margin-top: var(--space-3);
   font-weight: 600;
+  color: var(--text);
   overflow-wrap: anywhere;
 }
 
@@ -105,16 +116,22 @@
   align-items: center;
   gap: var(--space-2);
   margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-soft);
 }
 
 .position {
   margin-left: auto;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  font-size: .875rem;
+  font-size: .8125rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
 }
 
 .add-form { display: flex; flex-direction: column; gap: var(--space-2); }
+.add-form label { color: var(--muted); font-size: .8125rem; }
 
 .list-toolbar {
   display: flex;
@@ -125,25 +142,25 @@
 
 .list-toolbar input { flex: 1 1 auto; min-width: 0; }
 
-.video-count { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+.video-count { color: var(--muted); font-size: .78rem; white-space: nowrap; }
 
 .video-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
   max-height: 560px;
   overflow-y: auto;
 }
 
 @media (min-width: 700px) {
-  .workspace { grid-template-columns: 200px minmax(0, 1fr); align-items: start; }
+  .workspace { grid-template-columns: 220px minmax(0, 1fr); align-items: start; }
   .playlist-panel { grid-column: 1; grid-row: 1 / span 2; }
   .player-panel { grid-column: 2; grid-row: 1; }
   .videos-panel { grid-column: 2; grid-row: 2; }
 }
 
 @media (min-width: 1100px) {
-  .workspace { grid-template-columns: 260px minmax(0, 1fr) 360px; align-items: start; }
+  .workspace { grid-template-columns: 260px minmax(0, 1fr) 400px; align-items: start; }
   .playlist-panel { grid-column: 1; grid-row: 1; }
   .player-panel { grid-column: 2; grid-row: 1; }
   .videos-panel { grid-column: 3; grid-row: 1; }
