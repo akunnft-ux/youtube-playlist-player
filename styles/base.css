@@ -1,34 +1,44 @@
-/* Design tokens & reset — Binance-inspired dark UI (yellow accent, #0B0E11 canvas) */
+/* Design tokens & reset — light fintech UI inspired by PaymentAppUI-Android
+   Palette: #F9FAFB canvas, #FFFFFF cards, #613EEA primary purple, #171D33 ink,
+   #757F8C muted, #FA2E69 pink amount accent, #F0F1F4 fields. */
 :root {
-  --bg: #0b0e11;
-  --surface: #181a20;
-  --surface-2: #1e2329;
-  --surface-3: #2b3139;
-  --border: #2b3139;
-  --border-soft: #232a31;
-  --text: #eaecef;
-  --text-2: #b7bdc6;
-  --muted: #848e9c;
-  --accent: #fcd535;
-  --accent-strong: #f0b90b;
-  --accent-ink: #181a20;
-  --accent-hover: #f8d12f;
-  --danger: #f6465d;
+  color-scheme: light;
+  --bg: #f9fafb;
+  --surface: #ffffff;
+  --surface-2: #f0f1f4;
+  --surface-3: #e8e9ec;
+  --border: #e8e9ec;
+  --border-soft: #eef0f4;
+  --text: #171d33;
+  --text-2: #3b414b;
+  --muted: #757f8c;
+  --muted-2: #a6aab4;
+  --accent: #613eea;
+  --accent-strong: #613eea;
+  --accent-hover: #5231d6;
+  --accent-ink: #ffffff;
+  --accent-soft: #f1edff;
+  --accent-2: #9a7bff;
+  --pink: #fa2e69;
+  --orange: #ff8a00;
+  --danger: #fa2e69;
   --success: #0ecb81;
-  --warning: #f0b90b;
-  --info: #3375bb;
-  --radius: 8px;
-  --radius-sm: 4px;
-  --radius-lg: 12px;
+  --warning: #ff8a00;
+  --radius: 14px;
+  --radius-sm: 6px;
+  --radius-lg: 20px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --focus: 0 0 0 3px rgba(252, 213, 53, .35);
-  --shadow: 0 8px 24px rgba(0, 0, 0, .45);
-  --font: "BinancePlex", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --focus: 0 0 0 3px rgba(97, 62, 234, .25);
+  --shadow-sm: 0 4px 12px rgba(23, 29, 51, .06);
+  --shadow: 0 10px 30px rgba(23, 29, 51, .08);
+  --shadow-purple: 0 16px 40px rgba(97, 62, 234, .28);
+  --font: "Calibri", "Segoe UI", ui-sans-serif, system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --gradient-purple: linear-gradient(135deg, #613eea 0%, #7a50f4 45%, #9a7bff 100%);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -40,15 +50,15 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   font-variant-numeric: tabular-nums;
 }
 
 h1, h2, h3, p { margin: 0; }
-h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: -.01em; }
-h2 { font-size: .9rem; font-weight: 600; letter-spacing: .01em; }
+h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
+h2 { font-size: 1rem; font-weight: 700; letter-spacing: -.01em; }
 
 button, input, textarea, select { font: inherit; color: inherit; }
 
@@ -69,10 +79,10 @@ a:hover { text-decoration: underline; }
 
 [hidden] { display: none !important; }
 
-::selection { background: rgba(252, 213, 53, .3); color: var(--text); }
+::selection { background: rgba(97, 62, 234, .18); color: var(--text); }
 
-/* Scrollbar ala Binance: tipis, gelap */
-* { scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent; }
+/* Scrollbar tipis dan terang */
+* { scrollbar-width: thin; scrollbar-color: #d9dce3 transparent; }
 *::-webkit-scrollbar { width: 8px; height: 8px; }
-*::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 8px; }
+*::-webkit-scrollbar-thumb { background: #d9dce3; border-radius: 8px; }
 *::-webkit-scrollbar-track { background: transparent; }
